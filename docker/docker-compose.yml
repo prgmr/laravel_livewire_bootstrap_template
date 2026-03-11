@@ -1,0 +1,12 @@
+services:
+    laravel-app:
+        build:
+            context: '..'
+            dockerfile: docker/Dockerfile-debian-dev
+        container_name: laravel-app
+        tty: true 
+        stdin_open: true
+        command: bash
+        network_mode: host
+        volumes:
+            - '../src:/var/www'

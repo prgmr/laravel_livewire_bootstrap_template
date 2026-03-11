@@ -1,0 +1,24 @@
+# https://hub.docker.com/_/debian
+# tags: bookworm, bookworm-slim, 12, 12-slim, 13, 13-slim, trixie, trixie-slim
+#
+FROM debian:trixie-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=UTC
+
+# https://laravel.com/docs/12.x/deployment#server-requirements
+# https://github.com/mlocati/docker-php-extension-installer, docker run --rm php:8.4-cli php -m   # show pre-installed PHP extensions
+#
+RUN apt update && apt install -y --no-install-recommends \
+    php php-common php-cli php-dev php-pgsql php-sqlite3 php-gd php-curl php-mongodb php-mysql php-mbstring php-xml php-zip php-bcmath php-soap php-intl php-readline php-ldap php-msgpack php-igbinary php-redis php-memcached php-pcov php-imagick php-xdebug \
+    nodejs npm \
+    procps net-tools mc \
+    && apt -y autoremove && apt clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# https://hub.docker.com/_/composer  tags: composer:2, composer:lts, composer:latest
+COPY --from=composer:lts /usr/bin/composer /usr/bin/composer
+# curl -sLS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer
+
+WORKDIR /var/www/
+
+EXPOSE 8000
